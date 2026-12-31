@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="vi" data-lang="vi">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sakurarhythm: game nhịp điệu chém kiếm, tải miễn phí</title>
-<meta name="description" content="Game nhịp điệu chém kiếm miễn phí cho Windows. Kiếm sĩ lao tới theo nhạc, bạn chém, đỡ và tung đòn nặng đúng nhịp.">
+<title>Sakurarhythm: free katana rhythm game</title>
+<meta name="description" content="A free katana rhythm game for Windows. Swordsmen charge in on the beat: slash, parry and strike hard in time with the music.">
 <meta property="og:title" content="Sakurarhythm">
-<meta property="og:description" content="Game nhịp điệu chém kiếm, miễn phí cho Windows.">
+<meta property="og:description" content="A free katana rhythm game for Windows.">
 <meta property="og:image" content="https://minamikensei.github.io/sakurarhythm/sakura.jpg">
 <link rel="icon" href="icon.png">
 <link rel="preload" href="font/potta.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,7 +14,7 @@
   // Chọn ngôn ngữ trước khi vẽ trang để chữ không nháy.
   (function () {
     var l; try { l = localStorage.getItem('sr-lang'); } catch (e) {}
-    if (l !== 'vi' && l !== 'en') l = /^vi/i.test(navigator.language || 'vi') ? 'vi' : 'en';
+    if (l !== 'vi') l = 'en'; // mặc định tiếng Anh, ai chọn tiếng Việt thì nhớ
     document.documentElement.lang = l; document.documentElement.dataset.lang = l;
   })();
 </script>
