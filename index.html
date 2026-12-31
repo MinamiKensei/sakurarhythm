@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sakurarhythm: game nhịp điệu chém kiếm, tải miễn phí</title>
+<meta name="description" content="Game nhịp điệu chém kiếm miễn phí cho Windows. Kiếm sĩ lao tới theo nhạc, bạn chém, đỡ và tung đòn nặng đúng nhịp.">
+<meta property="og:title" content="Sakurarhythm">
+<meta property="og:description" content="Game nhịp điệu chém kiếm, miễn phí cho Windows.">
+<meta property="og:image" content="https://minamikensei.github.io/sakurarhythm/sakura.jpg">
+<link rel="icon" href="icon.png">
+<link rel="preload" href="font/potta.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  // Chọn ngôn ngữ trước khi vẽ trang để chữ không nháy.
+  (function () {
+    var l; try { l = localStorage.getItem('sr-lang'); } catch (e) {}
+    if (l !== 'vi' && l !== 'en') l = /^vi/i.test(navigator.language || 'vi') ? 'vi' : 'en';
+    document.documentElement.lang = l; document.documentElement.dataset.lang = l;
+  })();
+</script>
+<style>
+@font-face { font-family: Potta; src: url(font/potta.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Phil; src: url(font/phil.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Phil; font-weight: 700; src: url(font/philb.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Kaisei; src: url(font/ja.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  --son: #3d0a19;      /* sơn mài vỏ kiếm */
+  --son-dam: #27050f;
+  --dao: #f7b9cd;      /* anh đào */
+  --troi: #15598c;     /* bầu trời lúc chơi */
+  --thep: #e8ebf5;     /* lưỡi kiếm */
+  --vang: #eab04f;     /* khâu đồng, nón rơm */
+  --lech: 8vw;         /* độ chéo của nhát chém, theo góc lưỡi kiếm trong cảnh mở đầu */
+  --le: clamp(1.25rem, 5vw, 5rem);
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { font: 1.1875rem/1.6 Phil, Kaisei, Georgia, serif; color: var(--thep); background: var(--son-dam); -webkit-font-smoothing: antialiased; }
+[data-lang=vi] [lang=en], [data-lang=en] [lang=vi] { display: none; }
+h1, h2, h3, .nut, kbd { font-family: Potta, Phil, sans-serif; font-weight: 400; }
+h2 { font-size: clamp(2rem, 4.6vw, 3.75rem); line-height: 1.15; text-wrap: balance; }
+p { max-width: 62ch; text-wrap: pretty; }
+a { color: var(--dao); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { color: #fff; }
+:focus-visible { outline: 3px solid var(--vang); outline-offset: 4px; }
+img, video { display: block; max-width: 100%; }
+
+.nut { display: inline-block; padding: .7em 1.5em .75em; font-size: clamp(1.25rem, 2vw, 1.6rem); line-height: 1.2; color: var(--son-dam); background: var(--dao); text-decoration: none; clip-path: polygon(0 12%, 100% 0, 98.5% 90%, 1.2% 100%); }
+.nut:hover { background: #fff; color: var(--son-dam); }
+.nut:active { translate: 0 2px; }
+.nho { font-size: 1rem; }
+
+/* mở đầu: Sakura rút kiếm */
+.mo { position: relative; min-height: max(100svh, 36rem); display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; background: #1d3a33; }
+.mo video { position: absolute; inset: -11% 0 auto; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.mo::after { content: ""; position: absolute; inset: 44% 0 0; background: linear-gradient(transparent, rgb(39 5 15 / .9) 45%, var(--son-dam) 75%); }
+.mo-chu { position: relative; z-index: 1; padding: 0 var(--le) calc(var(--lech) + 1rem); display: grid; grid-template-columns: 1fr auto; gap: 1.5rem 3rem; align-items: end; }
+h1 { font-size: clamp(2.6rem, 7.4vw, 8.5rem); line-height: 1; letter-spacing: -.01em; margin-left: -.03em; }
+.mo-chu p { font-size: clamp(1.15rem, 1.7vw, 1.45rem); line-height: 1.45; margin-top: .8rem; max-width: 40ch; }
+.tai { text-align: right; white-space: nowrap; }
+.tai .nho { margin-top: .6rem; }
+.ngu { position: absolute; z-index: 2; top: 1.1rem; right: var(--le); display: flex; gap: .25rem; }
+.ngu button, .lai { font: inherit; font-size: 1.05rem; min-height: 44px; padding: .3rem .8rem; color: #fff; background: rgb(39 5 15 / .55); border: 0; cursor: pointer; }
+.ngu button[aria-pressed=true] { background: #fff; color: var(--son-dam); }
+.lai { position: absolute; z-index: 2; top: 1.1rem; left: var(--le); }
+.lai:hover, .ngu button:hover { background: var(--dao); color: var(--son-dam); }
+
+/* nhát chém: phần sau cắt chéo lên phần mở đầu */
+.choi { position: relative; margin-top: calc(var(--lech) * -1); padding: calc(var(--lech) + 4rem) var(--le) 6rem; background: linear-gradient(#0f4a78, var(--troi) 45%, #0f4a78); clip-path: polygon(0 0, 100% var(--lech), 100% 100%, 0 100%); }
+.choi::before { content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--lech) + 7px); background: linear-gradient(90deg, #fff, var(--dao)); clip-path: polygon(0 0, 100% calc(100% - 7px), 100% 100%, 0 5px); }
+.choi-dau { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 2rem 4rem; align-items: center; }
+.choi-dau p { margin-top: 1.2rem; }
+.choi-dau video { width: 100%; aspect-ratio: 16/9; background: #0c3c62; }
+
+.ba { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 4.5rem; }
+.dich { font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; display: block; }
+.hinh { position: relative; aspect-ratio: 13/14; }
+.hinh i { position: absolute; inset: 0; background: var(--anh) 50% 0 / cover; }
+.hinh i:first-child { clip-path: polygon(0 0, 100% 0, 100% 38%, 0 62%); }
+.hinh i:nth-child(2) { clip-path: polygon(0 61.6%, 100% 37.6%, 100% 100%, 0 100%); }
+.hinh b { position: absolute; left: -8%; right: -8%; top: 50%; height: 6px; rotate: -12.5deg; background: linear-gradient(90deg, transparent, #fff 20% 80%, transparent); scale: 0 1; opacity: 0; }
+.trung .hinh i:first-child { animation: tren .62s cubic-bezier(.2,.9,.3,1); }
+.trung .hinh i:nth-child(2) { animation: duoi .62s cubic-bezier(.2,.9,.3,1); }
+.trung .hinh b { animation: vet .4s ease-out; }
+@keyframes tren { 25%, 55% { translate: 3.5% -5%; } }
+@keyframes duoi { 25%, 55% { translate: -3.5% 5%; } }
+@keyframes vet { 0% { scale: 0 1; opacity: 1; transform-origin: left; } 35% { scale: 1 1.6; opacity: 1; } 100% { scale: 1 .1; opacity: 0; } }
+.phim { display: flex; align-items: center; gap: .5rem; margin-top: 1.1rem; min-height: 3.4rem; }
+kbd { display: inline-grid; place-items: center; min-width: 3rem; height: 3rem; font-size: 1.5rem; color: #0b2c47; background: var(--mau); box-shadow: 0 5px 0 rgb(0 0 0 / .35); }
+.trung kbd { translate: 0 4px; box-shadow: 0 1px 0 rgb(0 0 0 / .35); }
+.dich h3 { font-size: 1.6rem; line-height: 1.25; margin-top: .6rem; }
+.dich p { margin-top: .25rem; }
+
+/* soạn chart */
+.soan { padding: 6rem 0 0; background: var(--son); }
+.soan-chu { padding: 0 var(--le); display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: 1.5rem 4rem; align-items: start; }
+.soan-chu p + p { margin-top: 1rem; }
+.soan img { width: 100%; margin-top: 3.5rem; }
+
+/* nhạc */
+.nhac { padding: 6rem var(--le); background: var(--thep); color: var(--son-dam); }
+.nhac a { color: #8d1238; } .nhac a:hover { color: #000; }
+.nhac > p { margin-top: 1rem; }
+.bang { overflow-x: auto; margin-top: 2.5rem; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
+th, td { text-align: left; padding: .95rem 1.5rem .95rem 0; vertical-align: baseline; border-top: 1px solid rgb(61 10 25 / .22); }
+thead th { border: 0; padding-top: 0; font-weight: 400; color: #6d3a49; }
+tbody th { font: 400 1.45rem/1.3 Potta, sans-serif; }
+td:nth-child(n+3), th:nth-child(n+3) { text-align: right; white-space: nowrap; }
+td:last-child, thead th:last-child { padding-right: 0; }
+
+/* tải */
+.lay { padding: 6rem var(--le); background: var(--son); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3rem 5rem; align-items: start; }
+.lay ol { margin: 1.8rem 0 0; padding-left: 1.6em; }
+.lay li { padding-left: .4em; max-width: 58ch; } .lay li + li { margin-top: .9rem; }
+.lay li::marker { font-family: Potta; color: var(--dao); }
+.lay aside { padding-top: .6rem; }
+.lay aside .nho { margin-top: 1.1rem; }
+.lay aside .nho + .nho { margin-top: .5rem; }
+
+/* ghi công */
+.cong { padding: 5rem var(--le) 4rem; font-size: 1rem; line-height: 1.55; }
+.cong h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); }
+.cong > p { margin-top: 1rem; }
+.cong dl { margin-top: 2.5rem; columns: 24rem 3; column-gap: 3.5rem; }
+.cong dl div { break-inside: avoid; padding-bottom: 1.5rem; }
+.cong dt { font-weight: 700; color: var(--dao); }
+.cong dd { margin: .15rem 0 0; overflow-wrap: anywhere; }
+
+@media (max-width: 860px) {
+  .mo video { inset: 0 0 auto; object-position: 52% 0; height: 78%; }
+  .mo::after { inset: 34% 0 0; background: linear-gradient(transparent, var(--son-dam) 64%); }
+  .mo-chu, .choi-dau, .soan-chu, .lay { grid-template-columns: minmax(0, 1fr); }
+  .tai { text-align: left; }
+  .ba { grid-template-columns: 1fr; gap: 2rem; margin-top: 3rem; }
+  .dich { display: grid; grid-template-columns: 40% 1fr; column-gap: 1.2rem; align-items: center; }
+  .phim { margin-top: 0; }
+  .soan img { width: 170%; max-width: none; }
+  .soan { overflow: hidden; }
+  .nhac table, .nhac tbody, .nhac tr, .nhac td, .nhac tbody th { display: block; }
+  .nhac thead { display: none; }
+  .nhac tr { padding: 1rem 0; border-top: 1px solid rgb(61 10 25 / .22); }
+  .nhac td, .nhac tbody th { border: 0; padding: 0; }
+  .nhac td:nth-child(n+3) { display: inline-block; text-align: left; margin-right: 1.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .trung .hinh i, .trung .hinh b { animation-duration: .01s; }
+}
+</style>
+</head>
+<body>
+
+<header class="mo">
+  <video id="rut" muted playsinline preload="auto" poster="dau.jpg" aria-hidden="true"><source src="rut-kiem.mp4" type="video/mp4"></video>
+  <button class="lai" id="lai" type="button"><span lang="vi">Rút kiếm lại</span><span lang="en">Draw again</span></button>
+  <div class="ngu" role="group" aria-label="Ngôn ngữ / Language">
+    <button type="button" data-l="vi">Tiếng Việt</button><button type="button" data-l="en">English</button>
+  </div>
+  <div class="mo-chu">
+    <div>
+      <h1>Sakurarhythm</h1>
+      <p lang="vi">Kiếm sĩ lao tới theo nhạc. Chém, đỡ và tung đòn nặng đúng nhịp.</p>
+      <p lang="en">Swordsmen charge in on the beat. Slash, parry and strike hard in time with the music.</p>
+    </div>
+    <div class="tai">
+      <a class="nut" href="https://github.com/MinamiKensei/sakurarhythm/releases/download/v0.1/Sakurarhythm-v0.1.zip"><span lang="vi">Tải cho Windows</span><span lang="en">Download for Windows</span></a>
+      <p class="nho" lang="vi">Miễn phí, bản 0.1, 167 MB</p>
+      <p class="nho" lang="en">Free, version 0.1, 167 MB</p>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="choi">
+  <div class="choi-dau">
+    <div>
+      <h2><span lang="vi">Nhìn màu, bấm phím</span><span lang="en">See the colour, hit the key</span></h2>
+      <p lang="vi">Kẻ địch tới từ nhiều hướng, chạm vòng đĩa đúng lúc nhạc vào nhịp. Mỗi màu áo là một kiểu bấm. Bấm bừa sẽ mất combo.</p>
+      <p lang="en">Enemies come from every side and reach the disc right on the beat. Each colour needs a different key. Mashing breaks your combo.</p>
+    </div>
+    <video id="clip" muted loop playsinline preload="metadata" poster="choi.jpg" controls><source src="choi.mp4" type="video/mp4"></video>
+  </div>
+
+  <div class="ba">
+    <button class="dich" type="button" id="xanh" style="--anh:url(xanh.jpg);--mau:#8fd0f5">
+      <span class="hinh" style="display:block"><i></i><i></i><b></b></span>
+      <span style="display:block"><span class="phim"><kbd>F</kbd><span lang="vi">hoặc</span><span lang="en">or</span><kbd>J</kbd></span>
+      <h3><span lang="vi">Áo xanh thì chém</span><span lang="en">Blue: slash</span></h3></span>
+    </button>
+    <button class="dich" type="button" id="vang" style="--anh:url(vang.jpg);--mau:#f2c14e">
+      <span class="hinh" style="display:block"><i></i><i></i><b></b></span>
+      <span style="display:block"><span class="phim"><kbd>K</kbd></span>
+      <h3><span lang="vi">Nón rơm thì đỡ</span><span lang="en">Straw hat: parry</span></h3></span>
+    </button>
+    <button class="dich" type="button" id="do" style="--anh:url(do.jpg);--mau:#ff8a7d">
+      <span class="hinh" style="display:block"><i></i><i></i><b></b></span>
+      <span style="display:block"><span class="phim"><kbd>F</kbd><span>+</span><kbd>J</kbd></span>
+      <h3><span lang="vi">Giáp đỏ thì đòn nặng</span><span lang="en">Red armour: heavy strike</span></h3></span>
+    </button>
+  </div>
+  <p style="margin-top:2rem" lang="vi">Bấm thử ngay trên bàn phím của bạn. Trong game bạn đổi được mọi phím, và chơi được bằng tay cầm.</p>
+  <p style="margin-top:2rem" lang="en">Try the keys right here. In the game you can rebind all of them, or play with a gamepad.</p>
+</section>
+
+<section class="soan">
+  <div class="soan-chu">
+    <h2><span lang="vi">Tự soạn màn chơi từ nhạc của bạn</span><span lang="en">Make charts for your own music</span></h2>
+    <div lang="vi">
+      <p>Thêm file mp3, ogg hoặc wav, rồi đóng dấu từng nốt lên cuộn giấy, hoặc bật nhạc và gõ theo. Bạn chọn hướng kẻ địch tới, đặt hiệu ứng, ảnh và video nền cho từng bài.</p>
+      <p>Có năm mức, từ Easy tới Extra Extreme. Soạn xong thì đóng gói thành một file để gửi cho bạn bè.</p>
+    </div>
+    <div lang="en">
+      <p>Add an mp3, ogg or wav file, then stamp notes onto the scroll or tap along while the song plays. Choose where enemies come from, and give each song its own effects, picture and background video.</p>
+      <p>There are five levels, from Easy to Extra Extreme. When you are done, pack the song into one file and send it to a friend.</p>
+    </div>
+  </div>
+  <img src="soan-chart.jpg" width="1600" height="900" loading="lazy" alt="Màn soạn chart: cuộn giấy trên bàn gỗ, các dấu triện là nốt chém, đỡ và đòn nặng">
+</section>
+
+<section class="nhac">
+  <h2><span lang="vi">Năm bài có sẵn</span><span lang="en">Five songs to start with</span></h2>
+  <p lang="vi">Số sao đi từ mức Easy tới Extra Extreme, cao nhất là 20. Tên bài dẫn tới trang của tác giả.</p>
+  <p lang="en">Stars run from Easy to Extra Extreme, up to 20. Each title links to the composer's page.</p>
+  <div class="bang"><table>
+    <thead><tr><th scope="col"><span lang="vi">Bài</span><span lang="en">Song</span></th><th scope="col"><span lang="vi">Tác giả</span><span lang="en">Composer</span></th><th scope="col">BPM</th><th scope="col"><span lang="vi">Số sao</span><span lang="en">Stars</span></th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="https://opentracks.com/en/bgm/detail/24145">Tenchi Kaibyaku</a></th><td>Marron Fields Production</td><td>90 BPM</td><td>★ 1–16</td></tr>
+      <tr><th scope="row"><a href="https://opentracks.com/en/bgm/detail/24136">Oriental Ground</a></th><td>Marron Fields Production</td><td>90 BPM</td><td>★ 2–16</td></tr>
+      <tr><th scope="row"><a href="https://opentracks.com/en/bgm/detail/24124">A Night I Wish Would Last</a></th><td>Losstime Life (Hajime Ryuzaki, Mai Shirai)</td><td>127 BPM</td><td>★ 2–17</td></tr>
+      <tr><th scope="row"><a href="https://opentracks.com/en/bgm/detail/24115">Powder Snow</a></th><td>SAKURA BEATZ.JP</td><td>130 BPM</td><td>★ 3–17</td></tr>
+      <tr><th scope="row"><a href="https://www.youtube.com/watch?v=HuZX6rk-96g">Luminestorm</a></th><td>まんぼう二等兵 (Manbou Nitouhei)</td><td>143 BPM</td><td>★ 4–18</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="lay" id="tai">
+  <div>
+    <h2><span lang="vi">Tải về là chơi, không cần cài</span><span lang="en">Unzip and play, nothing to install</span></h2>
+    <ol lang="vi">
+      <li>Tải file zip rồi giải nén cả thư mục. Đừng mở game ngay trong file zip.</li>
+      <li>Mở <strong>Sakurarhythm.exe</strong>. Game chưa có chữ ký số nên Windows có thể hiện “Windows protected your PC”. Nếu bạn tải từ chính trang này, bấm <strong>More info</strong> rồi <strong>Run anyway</strong>.</li>
+      <li>Lần đầu chơi thì vào <strong>Tutorial</strong>. Đổi sang tiếng Việt trong <strong>Settings</strong>.</li>
+    </ol>
+    <ol lang="en">
+      <li>Download the zip and extract the whole folder. Do not run the game from inside the zip.</li>
+      <li>Open <strong>Sakurarhythm.exe</strong>. The game is not signed yet, so Windows may show “Windows protected your PC”. If you downloaded it from this page, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+      <li>New here? Start with the <strong>Tutorial</strong>. The language option is in <strong>Settings</strong>.</li>
+    </ol>
+  </div>
+  <aside>
+    <a class="nut" href="https://github.com/MinamiKensei/sakurarhythm/releases/download/v0.1/Sakurarhythm-v0.1.zip"><span lang="vi">Tải cho Windows</span><span lang="en">Download for Windows</span></a>
+    <p class="nho" lang="vi">Cần Windows 10 hoặc 11 bản 64-bit và 350 MB trống sau khi giải nén.</p>
+    <p class="nho" lang="en">Needs 64-bit Windows 10 or 11 and 350 MB of free space once extracted.</p>
+    <p class="nho" lang="vi">Game có tiếng Anh, Việt, Nhật, Nga và Trung. Chưa có bản cho Mac, Linux hay điện thoại.</p>
+    <p class="nho" lang="en">In English, Vietnamese, Japanese, Russian and Chinese. No Mac, Linux or phone version yet.</p>
+  </aside>
+</section>
+</main>
+
+<footer class="cong" id="credits">
+  <h2><span lang="vi">Ghi công và bản quyền</span><span lang="en">Credits and copyright</span></h2>
+  <p lang="vi">Sakurarhythm là game miễn phí của Minami Kensei. Nhạc, hình, tên và nhãn hiệu dưới đây thuộc về chủ của chúng.</p>
+  <p lang="en">Sakurarhythm is a free game by Minami Kensei. The music, pictures, names and trademarks below belong to their owners.</p>
+  <dl>
+    <div><dt><span lang="vi">Nhạc</span><span lang="en">Music</span></dt>
+      <dd>OpenTracks (DOVA-SYNDROME), <a href="https://opentracks.com/">opentracks.com</a></dd>
+      <dd>“Luminestorm”, まんぼう二等兵 (Manbou Nitouhei)</dd>
+      <dd>“Tenchi Kaibyaku”, “Oriental Ground”, Marron Fields Production</dd>
+      <dd>“A Night I Wish Would Last (可惜夜)”, Losstime Life. <span lang="vi">Nhạc</span><span lang="en">Music</span>: Hajime Ryuzaki. <span lang="vi">Lời</span><span lang="en">Lyrics</span>: Mai Shirai</dd>
+      <dd>“Powder Snow (パウダースノー)”, SAKURA BEATZ.JP</dd>
+      <dd lang="vi">Không được tách file nhạc ra khỏi game để dùng việc khác.</dd><dd lang="en">Do not extract the music from the game or reuse it elsewhere.</dd></div>
+    <div><dt><span lang="vi">Nhân vật Sakura</span><span lang="en">Sakura character</span></dt>
+      <dd><span lang="vi">Model 3D của Minami Kensei, làm bằng Charakuru</span><span lang="en">3D model by Minami Kensei, made with Charakuru</span></dd></div>
+    <div><dt><span lang="vi">Ba kiếm sĩ</span><span lang="en">Enemy swordsmen</span></dt>
+      <dd><span lang="vi">Cơ thể mẫu</span><span lang="en">Base body</span>: “HairSample_Male”, VRoid Project (pixiv Inc.), CC0</dd></div>
+    <div><dt><span lang="vi">Thanh kiếm</span><span lang="en">Katana</span></dt>
+      <dd>“Antique Katana 01”, Tal Swicegood, Poly Haven, CC0 (<span lang="vi">đã chỉnh</span><span lang="en">modified</span>)</dd></div>
+    <div><dt><span lang="vi">Âm thanh</span><span lang="en">Sound</span></dt>
+      <dd>“katana1”, Taira Komori, <a href="https://freesound.org/s/215033/">freesound.org/s/215033</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (<span lang="vi">đã cắt và chỉnh âm lượng</span><span lang="en">trimmed, volume adjusted</span>)</dd>
+      <dd>Sound Effect Lab (Koukaon Lab), <a href="https://soundeffect-lab.info/">soundeffect-lab.info</a></dd>
+      <dd>“RPG Sounds”, Kenney, CC0</dd>
+      <dd>“100 CC0 SFX”, “100 CC0 metal and wood SFX”, rubberduck, OpenGameArt, CC0</dd></div>
+    <div><dt><span lang="vi">Tranh khắc gỗ</span><span lang="en">Woodblock prints</span></dt>
+      <dd>Katsushika Hokusai, Utagawa Hiroshige, Yoshida Hiroshi. The Cleveland Museum of Art, CC0</dd></div>
+    <div><dt><span lang="vi">Chất liệu và hiệu ứng</span><span lang="en">Textures and effects</span></dt>
+      <dd>“Free Fire VFX - URP”, Vefects, Unity Asset Store</dd>
+      <dd>“Particle Pack”, Kenney, CC0</dd>
+      <dd>Paper003, ambientCG, CC0</dd>
+      <dd>Studio Small 03, Dark Wood, Bamboo Veneer, Tea Set 01, Poly Haven, CC0</dd></div>
+    <div><dt><span lang="vi">Phông chữ</span><span lang="en">Fonts</span></dt>
+      <dd>Potta One, Philosopher, Kaisei Tokumin, Pattaya, Ma Shan Zheng, ZCOOL XiaoWei. SIL Open Font License 1.1</dd></div>
+    <div><dt><span lang="vi">Phần mềm</span><span lang="en">Software</span></dt>
+      <dd>Made with Unity. <span lang="vi">Unity là nhãn hiệu của Unity Technologies.</span><span lang="en">Unity is a trademark of Unity Technologies.</span></dd>
+      <dd><a href="https://github.com/vrm-c/UniVRM">UniVRM</a>, VRM Consortium, MIT</dd></div>
+    <div><dt><span lang="vi">Có thứ của bạn ở đây?</span><span lang="en">Is something here yours?</span></dt>
+      <dd lang="vi">Nếu ghi sai tên hoặc bạn muốn gỡ xuống, hãy <a href="https://github.com/MinamiKensei/sakurarhythm/issues">nhắn ở đây</a>, chúng tôi sẽ sửa hoặc gỡ.</dd>
+      <dd lang="en">If a credit is wrong or you want something removed, <a href="https://github.com/MinamiKensei/sakurarhythm/issues">tell us here</a> and we will fix it or take it down.</dd></div>
+  </dl>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ngôn ngữ
+const nut = [...document.querySelectorAll('[data-l]')];
+function doi(l, luu) {
+  document.documentElement.lang = l; document.documentElement.dataset.lang = l;
+  document.title = l === 'vi' ? 'Sakurarhythm: game nhịp điệu chém kiếm, tải miễn phí' : 'Sakurarhythm: free katana rhythm game';
+  nut.forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  if (luu) try { localStorage.setItem('sr-lang', l); } catch (e) {}
+}
+nut.forEach(b => b.onclick = () => doi(b.dataset.l, true));
+doi(document.documentElement.dataset.lang);
+
+// cảnh rút kiếm: chạy một lần rồi đứng ở khung cuối
+const rut = $('rut');
+if (still) rut.poster = 'sakura.jpg'; else rut.play().catch(() => { rut.poster = 'sakura.jpg'; }); // trình duyệt chặn tự chạy thì hiện ảnh cuối
+$('lai').onclick = () => { rut.currentTime = 0; rut.play().catch(() => {}); };
+
+// clip lúc chơi chỉ chạy khi đang nhìn thấy
+if (!still) new IntersectionObserver(([e]) => e.isIntersecting ? $('clip').play().catch(() => {}) : $('clip').pause(), { threshold: .35 }).observe($('clip'));
+
+// bấm thử
+function chem(id) { const d = $(id); d.classList.remove('trung'); void d.offsetWidth; d.classList.add('trung'); clearTimeout(d.t); d.t = setTimeout(() => d.classList.remove('trung'), 640); }
+['xanh', 'vang', 'do'].forEach(id => $(id).onclick = () => chem(id));
+const giu = {}; let cho;
+addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.code; if (k === 'KeyK') return chem('vang');
+  if (k !== 'KeyF' && k !== 'KeyJ') return;
+  giu[k] = true; clearTimeout(cho);
+  if (giu.KeyF && giu.KeyJ) chem('do'); else cho = setTimeout(() => chem('xanh'), 60); // chờ một chút xem có phải bấm cả hai
+});
+addEventListener('keyup', e => { giu[e.code] = false; });
+addEventListener('blur', () => { giu.KeyF = giu.KeyJ = false; });
+</script>
+</body>
+</html>
