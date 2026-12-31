@@ -56,8 +56,9 @@ img, video { display: block; max-width: 100%; }
 .mo video { position: absolute; inset: -11% 0 auto; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 .mo::after { content: ""; position: absolute; inset: 44% 0 0; background: linear-gradient(transparent, rgb(39 5 15 / .9) 45%, var(--son-dam) 75%); }
 .mo-chu { position: relative; z-index: 1; padding: 0 var(--le) calc(var(--lech) + 1rem); display: grid; grid-template-columns: 1fr auto; gap: 1.5rem 3rem; align-items: end; }
-h1 { font-size: clamp(2.6rem, 7.4vw, 8.5rem); line-height: 1; letter-spacing: -.01em; margin-left: -.03em; }
-.mo-chu p { font-size: clamp(1.15rem, 1.7vw, 1.45rem); line-height: 1.45; margin-top: .8rem; max-width: 40ch; }
+h1 { font-size: clamp(2.6rem, 7.4vw, 8.5rem); line-height: 1; letter-spacing: -.01em; display: flex; align-items: center; gap: .16em; }
+h1 img { width: auto; height: 1.35em; margin: -.2em 0; }
+.mo-chu p { font-size: clamp(1.15rem, 1.7vw, 1.45rem); line-height: 1.45; margin-top: 1.3rem; max-width: 40ch; }
 .tai { text-align: right; white-space: nowrap; }
 .tai .nho { margin-top: .6rem; }
 .ngu { position: absolute; z-index: 2; top: 1.1rem; right: var(--le); display: flex; gap: .25rem; }
@@ -133,6 +134,7 @@ td:last-child, thead th:last-child { padding-right: 0; }
   .mo::after { inset: 34% 0 0; background: linear-gradient(transparent, var(--son-dam) 64%); }
   .mo-chu, .choi-dau, .soan-chu, .lay { grid-template-columns: minmax(0, 1fr); }
   .tai { text-align: left; }
+  h1 { flex-direction: column; align-items: flex-start; gap: .1em; } h1 img { height: 1.9em; margin: 0; }
   .ba { grid-template-columns: 1fr; gap: 2rem; margin-top: 3rem; }
   .dich { display: grid; grid-template-columns: 40% 1fr; column-gap: 1.2rem; align-items: center; }
   .phim { margin-top: 0; }
@@ -160,7 +162,7 @@ td:last-child, thead th:last-child { padding-right: 0; }
   </div>
   <div class="mo-chu">
     <div>
-      <h1>Sakurarhythm</h1>
+      <h1><img src="logo.png" width="360" height="400" alt="">Sakurarhythm</h1>
       <p lang="vi">Kiếm sĩ lao tới theo nhạc. Chém, đỡ và tung đòn nặng đúng nhịp.</p>
       <p lang="en">Swordsmen charge in on the beat. Slash, parry and strike hard in time with the music.</p>
     </div>
