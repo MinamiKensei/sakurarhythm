@@ -1,0 +1,13 @@
+{
+  "version": "0.1.3",
+  "url": "https://github.com/MinamiKensei/sakurarhythm/releases/download/v0.1.3/Sakurarhythm-v0.1.3.zip",
+  "size": 166980804,
+  "sha256": "07b40a59cea177578535f59033e72dfc692c8c9f58f5706eeace2a79b596ff6a",
+  "notes": {
+    "en": "Automatic updates, enemy speed settings and 1/8 notes in the chart editor.",
+    "vi": "Tự cập nhật, chỉnh tốc độ quái và vạch 1/8 trong màn soạn chart.",
+    "ja": "自動更新、敵の速さの設定、譜面エディターの1/8に対応。",
+    "ru": "Автообновление, скорость врагов и доли 1/8 в редакторе.",
+    "zh": "自动更新、敌人速度设置，谱面编辑器支持 1/8。"
+  }
+}
