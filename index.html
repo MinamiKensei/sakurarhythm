@@ -339,6 +339,25 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { giu[e.code] = false; });
 addEventListener('blur', () => { giu.KeyF = giu.KeyJ = false; });
+
+// đếm lượt vào và lượt bấm tải: chỉ cộng số, không cookie, không gửi thông tin người xem. Mở trang kèm ?khongdem để máy đó không bị đếm
+(() => {
+  if (location.hostname !== 'minamikensei.github.io') return;
+  const ngay = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10); // ngày theo giờ Việt Nam
+  let bo = false, moi = false, nay = false;
+  try {
+    if (new URLSearchParams(location.search).has('khongdem')) localStorage.setItem('sr-khongdem', '1');
+    bo = !!localStorage.getItem('sr-khongdem');
+    const truoc = localStorage.getItem('sr-ngay'); moi = !truoc; nay = truoc !== ngay;
+    if (!bo) localStorage.setItem('sr-ngay', ngay);
+  } catch (e) {}
+  if (bo) return;
+  const cong = k => fetch('https://abacus.jasoncameron.dev/hit/minamikensei.github.io-sakurarhythm/' + k, { keepalive: true, referrerPolicy: 'no-referrer' }).catch(() => {});
+  cong('xem'); cong('xem-' + ngay);
+  if (moi) cong('nguoi');
+  if (nay) cong('nguoi-' + ngay);
+  document.querySelectorAll('a[href*="/releases/download/"]').forEach(x => x.addEventListener('click', () => { cong('tai'); cong('tai-' + ngay); }));
+})();
 </script>
 </body>
 </html>
