@@ -1,0 +1,27 @@
+name: Send a chart
+description: Get an ID for a chart you made in Sakurarhythm
+title: "[Chart] "
+labels: ["chart"]
+body:
+  - type: markdown
+    attributes:
+      value: In the game, open **Chart editor > Get an ID**. It copies the chart for you. Everything you send here is public.
+  - type: textarea
+    id: chart
+    attributes:
+      label: Chart
+      description: Paste here (Ctrl + V). It starts with SRCHART1
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Before you send
+      options:
+        - label: I made this chart myself
+          required: true
+        - label: It has no song lyrics and nothing that belongs to someone else
+          required: true
+        - label: Anyone may download and play it, and it may be removed if there is a complaint
+          required: true

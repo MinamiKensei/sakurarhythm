@@ -1,0 +1,17 @@
+name: Report a chart
+description: Something is wrong with a chart that has an ID, or it uses your work
+title: "[Report] ID "
+labels: ["report"]
+body:
+  - type: input
+    id: id
+    attributes:
+      label: Chart ID
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What is wrong?
+    validations:
+      required: true

@@ -1,0 +1,23 @@
+name: Charts
+on:
+  issues:
+    types: [opened, edited, labeled]
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: charts
+  cancel-in-progress: false
+jobs:
+  chart:
+    # Only people with triage rights on this repository can add labels by hand
+    if: contains(github.event.issue.labels.*.name, 'chart') && (github.event.action != 'labeled' || github.event.label.name == 'approved' || github.event.label.name == 'removed')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 -I .github/charts.py
+        env:
+          GH_TOKEN: ${{ github.token }}
