@@ -5,6 +5,8 @@ import base64, hashlib, json, math, os, re, subprocess, time, unicodedata, zlib
 LEVELS = ["easy", "medium", "hard", "extreme", "extraextreme"]
 KINDS = {"slash", "heavy", "parry"}
 EFFECTS = {"backdrop", "water", "slash", "dim", "zoom", "tilt", "turn", "shake", "flash", "petals", "wave", "disc", "words"}
+MODELS = {"torii", "stone_lantern", "paper_lantern", "sakura", "bamboo", "pine", "rock", "bridge", "banner", "umbrella", "pagoda", "katana", "fan", "moon"}
+SCENE = {"shot": set(), "prop": MODELS, "sky": set(), "weather": {"rain", "snow", "fireflies", "leaves", "petals", "white_petals", "blossoms"}}  # the 3D block, read by game versions after 0.1.4
 MAX_JSON, FIRST_ID = 4 << 20, 1001
 
 
@@ -70,12 +72,36 @@ def clean(d, songs):
         if e["type"] == "words":
             r["text"] = text(e.get("text", ""), 80)
         effects.append(r)
+    scene = []
+    raw = fx.get("scene") or []
+    if not isinstance(raw, list) or len(raw) + len(effects) > 2000:
+        raise Bad("too many effects")
+    for e in raw:
+        if not isinstance(e, dict) or e.get("type") not in SCENE:
+            raise Bad("unknown 3D item")
+        r = {"beat": number(e.get("beat"), 0, 100000, "a 3D item"), "type": e["type"], "length": number(e.get("length", 0), 0, 256, "a 3D length")}
+        if SCENE[e["type"]]:
+            if e.get("model") not in SCENE[e["type"]]:
+                raise Bad("unknown 3D model")
+            r["model"] = e["model"]
+        for k in ("value", "x", "y", "z", "pitch", "yaw", "roll", "size", "motion"):
+            if k in e:
+                r[k] = number(e[k], -720, 720, "a 3D value")
+        if "motion" in r:
+            r["motion"] = int(r["motion"])
+        if "color" in e:
+            if not isinstance(e["color"], str) or not re.fullmatch(r"#[0-9A-Fa-f]{6}", e["color"]):
+                raise Bad("unknown color")
+            r["color"] = e["color"]
+        scene.append(r)
+    if sum(e["type"] == "prop" for e in scene) > 150:
+        raise Bad("too many 3D objects")
     name, author = text(d.get("name"), 40), text(d.get("author"), 40)
     if not name or not author:
         raise Bad("the chart name or your name is missing")
     old = int(number(d.get("id", 0), 0, 99999999, "the old ID"))
     return {"id": old, "revision": 1, "song": d["song"], "level": d["level"], "name": name, "author": author,
-            "chart": {"stars": int(number(chart.get("stars", 0), 0, 20, "stars")), "notes": rows}, "effects": {"effects": effects}}
+            "chart": {"stars": int(number(chart.get("stars", 0), 0, 20, "stars")), "notes": rows}, "effects": {"effects": effects, "scene": scene}}
 
 
 def owned(old, user, index):
@@ -89,7 +115,7 @@ def block(s):
 
 def summary(c, songs, sha):
     words = [e["text"] for e in c["effects"]["effects"] if e["type"] == "words"]
-    lines = [f"Song: {songs[c['song']]['title']}", f"Difficulty: {c['level']}", f"Name: {c['name']}", f"Author: {c['author']}", f"Notes: {len(c['chart']['notes'])}", f"Effects: {len(c['effects']['effects'])}"]
+    lines = [f"Song: {songs[c['song']]['title']}", f"Difficulty: {c['level']}", f"Name: {c['name']}", f"Author: {c['author']}", f"Notes: {len(c['chart']['notes'])}", f"Effects: {len(c['effects']['effects'])}", f"3D items: {len(c['effects']['scene'])}"]
     if c["id"]:
         lines.append(f"Updates ID: {c['id']}")
     lines.append("Words on screen: " + (" / ".join(words) if words else "none"))

@@ -1,13 +1,13 @@
 {
-  "version": "0.1.4",
-  "url": "https://github.com/MinamiKensei/sakurarhythm/releases/download/v0.1.4/Sakurarhythm-v0.1.4.zip",
-  "size": 166992480,
-  "sha256": "086ddbd55e3f8c413749dd4e8e70ab6ee1ca9f7fdb0fae226ddc460a43c89030",
+  "version": "0.1.5",
+  "url": "https://github.com/MinamiKensei/sakurarhythm/releases/download/v0.1.5/Sakurarhythm-v0.1.5.zip",
+  "size": 167289777,
+  "sha256": "4977924687da9fcab39faebeac6dc9ceae5ebcb77c15c08cd8def5aabd429542",
   "notes": {
-    "en": "Charts now have IDs. Type a number to play a friend's chart, or send your own to get one.",
-    "vi": "Chart giờ có ID. Gõ số để chơi chart của bạn bè, hoặc gửi chart của bạn để xin ID.",
-    "ja": "譜面にIDが付きました。番号を入力して友だちの譜面を遊んだり、自分の譜面を送ってIDをもらえます。",
-    "ru": "У карт появились ID. Введите номер, чтобы сыграть карту друга, или отправьте свою.",
-    "zh": "谱面现在有ID了。输入号码游玩朋友的谱面，或提交自己的谱面获取ID。"
+    "en": "Build 3D scenes in the chart editor: fly the camera, place objects, choose the sky and weather, or bring your own models. A Night I Wish Would Last has a new scene.",
+    "vi": "Dựng cảnh 3D trong màn soạn chart: máy quay bay, vật 3D, trời và thời tiết, thêm cả model của bạn. Bài A Night I Wish Would Last có cảnh mới.",
+    "ja": "譜面エディターで3Dシーンを作れます。カメラ、物、空、天気、自分のモデルも使えます。A Night I Wish Would Lastに新しいシーンが付きました。",
+    "ru": "В редакторе можно строить 3D-сцены: камера, предметы, небо, погода и свои модели. У A Night I Wish Would Last новая сцена.",
+    "zh": "谱面编辑器可以制作3D场景：镜头、物件、天空、天气，还能用自己的模型。A Night I Wish Would Last 有了新场景。"
   }
 }
