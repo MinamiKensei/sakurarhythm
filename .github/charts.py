@@ -1,6 +1,6 @@
 """Checks charts sent as issues, gives them an ID when the owner adds the label "approved", takes them down with "removed".
 Everything inside the issue comes from strangers: it is only ever treated as data."""
-import base64, hashlib, json, math, os, re, subprocess, sys, unicodedata, zlib
+import base64, hashlib, json, math, os, re, subprocess, time, unicodedata, zlib
 
 LEVELS = ["easy", "medium", "hard", "extreme", "extraextreme"]
 KINDS = {"slash", "heavy", "parry"}
@@ -116,9 +116,25 @@ def gh(*args, stdin=None):
     return subprocess.run(["gh", *args], input=stdin, text=True, encoding="utf-8", capture_output=True, check=True).stdout
 
 
-def push(message):
-    for cmd in (["config", "user.name", "github-actions[bot]"], ["config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], ["add", "levels"], ["commit", "-m", message], ["pull", "--rebase", "origin", "main"], ["push", "origin", "HEAD:main"]):
-        subprocess.run(["git", *cmd], check=True)
+def change(edit):
+    """Applies edit(index) to the newest levels and pushes. If another chart got there first, starts again from the new state."""
+    git = lambda *a, check=True: subprocess.run(["git", *a], check=check).returncode
+    git("config", "user.name", "github-actions[bot]")
+    git("config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")
+    for attempt in range(6):
+        git("fetch", "origin", "main")
+        git("reset", "--hard", "origin/main")
+        index = json.load(open("levels/index.json", encoding="utf-8"))
+        message, result = edit(index)
+        if message is None:
+            return result
+        save("levels/index.json", index)
+        git("add", "levels")
+        git("commit", "-m", message)
+        if git("push", "origin", "HEAD:main", check=False) == 0:
+            return result
+        time.sleep(2 + attempt * 2)
+    raise SystemExit("could not push")
 
 
 def main():
@@ -131,13 +147,15 @@ def main():
     mine = [k for k, v in index["levels"].items() if v["issue"] == num]
 
     if label == "removed":
-        for k in mine:
-            if os.path.exists(f"levels/{k}.json"):
-                os.remove(f"levels/{k}.json")
-            index["levels"][k]["removed"] = True
+        def take_down(index):
+            keys = [k for k, v in index["levels"].items() if v["issue"] == num]
+            for k in keys:
+                if os.path.exists(f"levels/{k}.json"):
+                    os.remove(f"levels/{k}.json")
+                index["levels"][k]["removed"] = True
+            return ("Remove chart " + ", ".join(keys) if keys else None), keys
+        mine = change(take_down)
         if mine:
-            save("levels/index.json", index)
-            push("Remove chart " + ", ".join(mine))
             say("This chart was taken down. Its ID no longer works: " + ", ".join(mine))
         return
     if mine and label is None:
@@ -153,10 +171,15 @@ def main():
             if not seen or sha not in seen[-1]:  # the text changed after the owner looked at it
                 say(summary(c, songs, sha) + "\n\nThe chart changed after the last check. Look at it again, then remove and add the label once more.")
                 return
-            k = publish(c, num, user, index)
-            save(f"levels/{k}.json", c)
-            save("levels/index.json", index)
-            push(f"Add chart {k}" if c["revision"] == 1 else f"Update chart {k}")
+            def add(index):
+                if any(v["issue"] == num for v in index["levels"].values()):
+                    raise Bad("this issue already has an ID")
+                one = dict(c)
+                owned(one["id"], user, index)
+                k = publish(one, num, user, index)
+                save(f"levels/{k}.json", one)
+                return (f"Add chart {k}" if one["revision"] == 1 else f"Update chart {k}"), k
+            k = change(add)
             say(f"## ID {k}\n\nIn the game, press **Play by ID** and type **{k}**. It can take about five minutes to appear.")
             gh("issue", "close", str(num), "-R", repo)
         else:

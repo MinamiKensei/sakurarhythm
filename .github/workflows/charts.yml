@@ -5,9 +5,6 @@ on:
 permissions:
   contents: write
   issues: write
-concurrency:
-  group: charts
-  cancel-in-progress: false
 jobs:
   chart:
     # Only people with triage rights on this repository can add labels by hand
