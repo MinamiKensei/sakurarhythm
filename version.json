@@ -1,13 +1,13 @@
 {
-  "version": "0.1.5",
-  "url": "https://github.com/MinamiKensei/sakurarhythm/releases/download/v0.1.5/Sakurarhythm-v0.1.5.zip",
-  "size": 167289777,
-  "sha256": "4977924687da9fcab39faebeac6dc9ceae5ebcb77c15c08cd8def5aabd429542",
+  "version": "0.1.6",
+  "url": "https://github.com/MinamiKensei/sakurarhythm/releases/download/v0.1.6/Sakurarhythm-v0.1.6.zip",
+  "size": 167874953,
+  "sha256": "9580e43cdf18a02f0d1859622a5a041a5b34558833a202e7dba19fc79ac8c891",
   "notes": {
-    "en": "Build 3D scenes in the chart editor: fly the camera, place objects, choose the sky and weather, or bring your own models. A Night I Wish Would Last has a new scene.",
-    "vi": "Dựng cảnh 3D trong màn soạn chart: máy quay bay, vật 3D, trời và thời tiết, thêm cả model của bạn. Bài A Night I Wish Would Last có cảnh mới.",
-    "ja": "譜面エディターで3Dシーンを作れます。カメラ、物、空、天気、自分のモデルも使えます。A Night I Wish Would Lastに新しいシーンが付きました。",
-    "ru": "В редакторе можно строить 3D-сцены: камера, предметы, небо, погода и свои модели. У A Night I Wish Would Last новая сцена.",
-    "zh": "谱面编辑器可以制作3D场景：镜头、物件、天空、天气，还能用自己的模型。A Night I Wish Would Last 有了新场景。"
+    "en": "Auto-Chart now follows the song: room to breathe in quiet parts, a rush at the climax, and patterns that return with the melody. Bright backgrounds soften during fights, and there is a new Graphics setting for slower PCs.",
+    "vi": "Auto-Chart giờ bám theo nhạc: đoạn lắng thì thở, cao trào thì dồn, câu nhạc quay lại thì kiểu ra đòn cũng quay lại. Nền quá sáng tự dịu lúc đánh, thêm mức đồ họa cho máy yếu.",
+    "ja": "自動譜面が曲に合わせて変化します。静かな所は少なく、サビは激しく、同じメロディーには同じ動きが戻ります。明るすぎる背景は戦闘中に落ち着き、軽い画質設定も追加しました。",
+    "ru": "Автогенератор теперь следует за песней: передышка в тихих местах, натиск в кульминации, узоры возвращаются вместе с мелодией. Яркий фон смягчается в бою, есть настройка графики для слабых ПК.",
+    "zh": "自动谱面现在会跟随歌曲：安静处有喘息，高潮处更密集，旋律重现时招式也重现。战斗中过亮的背景会变柔和，并新增适合低配电脑的画质设置。"
   }
 }
